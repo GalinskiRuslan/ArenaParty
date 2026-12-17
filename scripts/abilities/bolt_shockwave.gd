@@ -4,7 +4,7 @@ extends Ability
 const RANGE := 2.8
 const SECTOR := 100.0
 const DAMAGE := 12.0
-const FORCE := 1.5
+const FORCE := 1.4
 
 
 func _configure() -> void:

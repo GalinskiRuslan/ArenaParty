@@ -1,11 +1,11 @@
-# Бит — "Щит": 2 секунды, поглощает первый удар вместе с отбрасыванием.
+# Бит — "Щит": 1,8 секунды, поглощает первый удар вместе с отбрасыванием.
 extends Ability
 
 var _dome: MeshInstance3D = null
 
 
 func _configure() -> void:
-	active_time = 2.0
+	active_time = 1.8
 
 
 func _on_activate() -> void:

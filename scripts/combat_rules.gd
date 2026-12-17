@@ -2,7 +2,7 @@
 # Объект этого класса создавать не нужно, пишем просто CombatRules.HIT_DAMAGE.
 class_name CombatRules
 
-const BALANCE_VERSION := "0.1-arenas"
+const BALANCE_VERSION := "0.2-arenas"
 
 # --- Базовый удар ---
 const HIT_DAMAGE := 10.0

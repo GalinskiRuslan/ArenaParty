@@ -2,7 +2,7 @@
 # Что можно притягивать, решают правила арены.
 extends Ability
 
-const RADIUS := 3.0
+const RADIUS := 2.6
 
 var _target: Node3D = null
 
