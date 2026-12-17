@@ -13,6 +13,7 @@ hp = 0.0
 throw_damage = 0.0
 force = 0.0
 impact_damage = 0.0
+fixed_lift_time = 0.4
 points = 3
 pullable = false
 shape = 2

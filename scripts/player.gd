@@ -524,6 +524,9 @@ func carry_factor(item: Item) -> float:
 # Сколько секунд поднимать этот ящик: свой темп героя, Фокс ещё на 20% быстрее,
 # тяжёлый ящик дольше — слабым намного дольше, чем сильным.
 func lift_duration(item: Item) -> float:
+	# Ресурсы завода поднимают все одинаково: иначе гонку за капсулой выигрывает тот, кто быстрее поднимает.
+	if item.data.fixed_lift_time > 0.0:
+		return item.data.fixed_lift_time * data.pickup_time_factor
 	var heavy := maxf(item.data.mass - 1.0, 0.0) * 0.8 / data.carry_strength
 	return data.lift_time * data.pickup_time_factor * (1.0 + heavy)
 

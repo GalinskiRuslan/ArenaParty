@@ -17,6 +17,7 @@ enum Shape { BOX, SPHERE, CAPSULE }
 @export var carryable := true          # можно ли взять в руки
 @export var pullable := true           # может ли притянуть Фокс
 @export var points := 0                # сколько очков за доставку (0 — не ресурс)
+@export var fixed_lift_time := 0.0     # больше 0: все герои поднимают за это время (Фокс на 20% быстрее), как ресурсы завода
 
 @export_group("Бросок")
 @export var throw_damage := 10.0
