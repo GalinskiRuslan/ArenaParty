@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/snowball_icon.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "snowball"
+display_name = "Снежок"
+description = "Лёгкий снаряд льдины: урон 5, толкает как удар."
+color = Color(0.88, 0.95, 1, 1)
+hp = 1.0
+mass = 0.6
+throw_damage = 5.0
+impact_damage = 5.0
+carry_speed = 0.95
+shape = 1
+size = Vector3(0.55, 0.55, 0.55)
+icon = ExtResource("3")

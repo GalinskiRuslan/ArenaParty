@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/dynamite.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/items/dynamite_icon.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "dynamite"
+display_name = "Динамит"
+description = "Орбита. Брошенный взрывается сразу при попадании: урон 26 всем в 2,2 м; плита под взрывом выбита, соседние треснули. Удар по лежащему — скользит и взрывается через 3 с. Ударили того, кто его несёт, — взрывается на нём."
+color = Color(1, 0.3, 0.2, 1)
+effect = 1
+hp = 0.0
+throw_damage = 26.0
+force = 0.3
+radius = 2.2
+fuse = 0.4
+kick_fuse = 3.0
+floor_damage = 2
+countdown = true
+impact_explode = true
+texture = ExtResource("2")
+size = Vector3(0.81, 0.81, 0.81)
+icon = ExtResource("3")

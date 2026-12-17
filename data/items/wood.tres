@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/wood.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/items/wood_icon.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "wood"
+display_name = "Обычный"
+description = "Бросок: урон 10. Прочность 20: ломается со второго раза."
+color = Color(0.8, 0.55, 0.3, 1)
+texture = ExtResource("2")
+size = Vector3(0.84, 0.84, 0.84)
+icon = ExtResource("3")

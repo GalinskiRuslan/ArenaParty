@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/steel.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/items/steel_icon.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "steel"
+display_name = "Стальной"
+description = "Орбита. Бросок: урон 24, отбрасывание ×1,5. Тяжёлый: нести медленно. Упав на плиту, снимает 1 из 4 её прочности."
+color = Color(0.6, 0.64, 0.74, 1)
+hp = 40.0
+mass = 1.6
+throw_damage = 24.0
+force = 1.5
+carry_speed = 0.8
+pullable = false
+floor_damage = 1
+texture = ExtResource("2")
+size = Vector3(0.89, 0.89, 0.89)
+icon = ExtResource("3")

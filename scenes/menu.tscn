@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.16, 0.36, 0.62, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.2, 1)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 80
+text = "ARENA PARTY"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Мини-игры на двоих, троих и четверых"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Center/VBox"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="Center/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 30
+text = "Играть"
+
+[node name="PlayersButton" type="Button" parent="Center/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "Людей: 1  ·  Ботов: 3"
+
+[node name="WinsButton" type="Button" parent="Center/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "Матч до 3 побед"
+
+[node name="VolumeRow" type="HBoxContainer" parent="Center/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 10
+
+[node name="MusicButton" type="Button" parent="Center/VBox/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(185, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Музыка 60%"
+
+[node name="SfxButton" type="Button" parent="Center/VBox/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(185, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Звуки 100%"
+
+[node name="BottomRow" type="HBoxContainer" parent="Center/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 10
+
+[node name="HelpButton" type="Button" parent="Center/VBox/BottomRow"]
+custom_minimum_size = Vector2(185, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Ящики"
+
+[node name="QuitButton" type="Button" parent="Center/VBox/BottomRow"]
+custom_minimum_size = Vector2(185, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Выход"
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -50.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Мышь, или стрелки + Enter, или геймпад: крестовина + A"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Center/VBox/PlayButton" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="Center/VBox/PlayersButton" to="." method="_on_players_pressed"]
+[connection signal="pressed" from="Center/VBox/WinsButton" to="." method="_on_wins_pressed"]
+[connection signal="pressed" from="Center/VBox/VolumeRow/MusicButton" to="." method="_on_music_pressed"]
+[connection signal="pressed" from="Center/VBox/VolumeRow/SfxButton" to="." method="_on_sfx_pressed"]
+[connection signal="pressed" from="Center/VBox/BottomRow/HelpButton" to="." method="_on_help_pressed"]
+[connection signal="pressed" from="Center/VBox/BottomRow/QuitButton" to="." method="_on_quit_pressed"]

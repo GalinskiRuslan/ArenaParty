@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/bolt_shockwave.gd" id="2"]
+[ext_resource type="PackedScene" path="res://models/heroes/bolt.glb" id="3"]
+[ext_resource type="Texture2D" path="res://models/heroes/bolt_color.png" id="4"]
+[ext_resource type="Texture2D" path="res://models/heroes/bolt_portrait.png" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = "bolt"
+display_name = "Болт"
+title = "Механик"
+role = "Сила / защита"
+theme_color = Color(0.95, 0.55, 0.15, 1)
+max_hp = 110.0
+move_speed = 5.0
+acceleration = 45.0
+mass_factor = 1.15
+attack_force = 1.15
+passive_text = "отбрасывание по Болту слабее на 10%."
+knockback_resistance = 0.9
+lift_time = 0.5
+throw_windup = 0.25
+throw_power = 1.08
+throw_arc = 1.6
+carry_strength = 1.3
+throw_style = "heave"
+ability_script = ExtResource("2")
+ability_name = "Ударная волна"
+ability_text = "конус 100°, дальность 2,8 м: урон 12 и отбрасывание ×1,5. Замах 0,5 с."
+ability_cooldown = 12.0
+model_scene = ExtResource("3")
+color_texture = ExtResource("4")
+portrait = ExtResource("5")
+model_scale = 1.16
+model_offset = 1.136
+rating_speed = 2
+rating_power = 5
+rating_defence = 4
+rating_control = 2

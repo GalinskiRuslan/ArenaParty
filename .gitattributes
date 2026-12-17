@@ -1,0 +1,14 @@
+# Текстовые файлы Godot храним с переводами строк LF, бинарные не трогаем.
+* text=auto eol=lf
+*.gd text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf
+*.gdshader text eol=lf
+
+*.png binary
+*.jpg binary
+*.glb binary
+*.wav binary
+*.ogg binary
+*.ctex binary

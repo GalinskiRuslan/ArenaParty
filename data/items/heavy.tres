@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/heavy.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/items/heavy_icon.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "heavy"
+display_name = "Тяжёлый"
+description = "Бросок: урон 15, отбрасывание ×1,5. Нести медленно. От удара летит по полу."
+color = Color(0.62, 0.68, 0.78, 1)
+hp = 40.0
+mass = 1.6
+throw_damage = 15.0
+force = 1.5
+carry_speed = 0.8
+pullable = false
+texture = ExtResource("2")
+size = Vector3(0.89, 0.89, 0.89)
+icon = ExtResource("3")

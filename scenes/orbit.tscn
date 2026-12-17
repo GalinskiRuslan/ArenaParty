@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/orbit.gd" id="1_orbit"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="2_hud"]
+[ext_resource type="Script" path="res://scripts/arena_camera.gd" id="3_camera"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.02, 0.02, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.72, 0.95, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="PlaneMesh" id="mesh_void"]
+size = Vector2(400, 400)
+
+[node name="Orbit" type="Node3D"]
+script = ExtResource("1_orbit")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.4096, 0.2868, 0, 0.5736, 0.8192, -0.5, -0.7094, 0.4967, 0, 10, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6247, 0.7809, 0, -0.7809, 0.6247, 0, 24, 20)
+fov = 47.0
+script = ExtResource("3_camera")
+min_distance = 17.0
+max_distance = 31.0
+
+[node name="Floor" type="Node3D" parent="."]
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, 0)
+mesh = SubResource("mesh_void")
+
+[node name="UI" parent="." instance=ExtResource("2_hud")]

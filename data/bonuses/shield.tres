@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BonusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/bonus_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/b_shield_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "shield"
+display_name = "Щит"
+description = "Поглощает один вражеский удар, держится 3 секунды. От ловушек не спасает."
+color = Color(0.4, 0.75, 1, 1)
+icon = ExtResource("2")
+power = 1.0
+duration = 3.0

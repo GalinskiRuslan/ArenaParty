@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://dvsjrack4lhm3"]
+
+[ext_resource type="Script" uid="uid://baagqb36d7fhl" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="2_hud"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.45, 0.68, 0.92, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.8, 0.9, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="CylinderShape3D" id="shape_arena"]
+height = 1.0
+radius = 7.0
+
+[sub_resource type="CylinderMesh" id="mesh_arena"]
+top_radius = 7.0
+bottom_radius = 6.6
+height = 1.0
+radial_segments = 48
+
+[sub_resource type="StandardMaterial3D" id="mat_arena"]
+albedo_color = Color(0.93, 0.8, 0.55, 1)
+
+[sub_resource type="PlaneMesh" id="mesh_water"]
+size = Vector2(80, 80)
+
+[sub_resource type="StandardMaterial3D" id="mat_water"]
+albedo_color = Color(0.15, 0.45, 0.75, 1)
+roughness = 0.2
+
+[node name="Main" type="Node3D" unique_id=1956417182]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=413370525]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1814137177]
+transform = Transform3D(0.866, -0.4096, 0.2868, 0, 0.5736, 0.8192, -0.5, -0.7094, 0.4967, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=304231790]
+transform = Transform3D(1, 0, 0, 0, 0.6247, 0.7809, 0, -0.7809, 0.6247, 0, 15, 13.1)
+fov = 49.0
+
+[node name="Arena" type="StaticBody3D" parent="." unique_id=610979329]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Arena" unique_id=563346167]
+shape = SubResource("shape_arena")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena" unique_id=712878681]
+mesh = SubResource("mesh_arena")
+surface_material_override/0 = SubResource("mat_arena")
+
+[node name="Water" type="MeshInstance3D" parent="." unique_id=699693840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
+mesh = SubResource("mesh_water")
+surface_material_override/0 = SubResource("mat_water")
+
+[node name="UI" parent="." instance=ExtResource("2_hud")]
+
+[node name="Timer" type="Timer" parent="." unique_id=80986923]
+wait_time = 5.0
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

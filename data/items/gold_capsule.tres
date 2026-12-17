@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/gold_capsule_icon.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "gold_capsule"
+display_name = "Золотая капсула"
+description = "Ресурс завода: +3 очка. Фокс её не притянет."
+color = Color(1, 0.75, 0.15, 1)
+hp = 0.0
+throw_damage = 0.0
+force = 0.0
+impact_damage = 0.0
+points = 3
+pullable = false
+shape = 2
+size = Vector3(0.6, 1.15, 0.6)
+icon = ExtResource("3")

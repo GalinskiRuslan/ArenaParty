@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/flask_reagent.gd" id="2"]
+[ext_resource type="PackedScene" path="res://models/heroes/flask.glb" id="3"]
+[ext_resource type="Texture2D" path="res://models/heroes/flask_color.png" id="4"]
+[ext_resource type="Texture2D" path="res://models/heroes/flask_portrait.png" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = "flask"
+display_name = "Фласк"
+title = "Химик"
+role = "Контроль территории"
+theme_color = Color(0.45, 0.85, 0.25, 1)
+max_hp = 95.0
+move_speed = 5.4
+acceleration = 45.0
+mass_factor = 0.95
+attack_force = 0.9
+passive_text = "сам скользит на 20% меньше."
+grip_loss_factor = 0.8
+lift_time = 0.36
+throw_windup = 0.25
+throw_power = 0.66
+throw_arc = 5.2
+carry_strength = 0.9
+throw_style = "lob"
+ability_script = ExtResource("2")
+ability_name = "Реагент"
+ability_text = "лужа радиусом 2 м на 4 с: сцепление врагов ниже на 35%. Не больше одной."
+ability_cooldown = 12.0
+model_scene = ExtResource("3")
+color_texture = ExtResource("4")
+portrait = ExtResource("5")
+model_scale = 1.08
+model_offset = 1.057
+rating_speed = 3
+rating_power = 2
+rating_defence = 2
+rating_control = 5

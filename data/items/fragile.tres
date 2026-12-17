@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/fragile.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/items/fragile_icon.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "fragile"
+display_name = "Хрупкий"
+description = "Декорация: ломается с одного удара, внутри пусто."
+color = Color(0.75, 0.7, 0.62, 1)
+hp = 1.0
+carryable = false
+texture = ExtResource("2")
+size = Vector3(0.7, 0.7, 0.7)
+icon = ExtResource("3")

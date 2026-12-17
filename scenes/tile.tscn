@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tile.gd" id="1_tile"]
+
+[sub_resource type="ConvexPolygonShape3D" id="shape"]
+points = PackedVector3Array(0.0, 0.2, 0.866, 0.75, 0.2, 0.433, 0.75, 0.2, -0.433, 0.0, 0.2, -0.866, -0.75, 0.2, -0.433, -0.75, 0.2, 0.433, 0.0, -0.2, 0.866, 0.75, -0.2, 0.433, 0.75, -0.2, -0.433, 0.0, -0.2, -0.866, -0.75, -0.2, -0.433, -0.75, -0.2, 0.433)
+
+[sub_resource type="CylinderMesh" id="mesh"]
+top_radius = 0.83
+bottom_radius = 0.76
+height = 0.4
+radial_segments = 6
+rings = 1
+
+[node name="Tile" type="StaticBody3D"]
+script = ExtResource("1_tile")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")

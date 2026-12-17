@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/bit_shield.gd" id="2"]
+[ext_resource type="PackedScene" path="res://models/heroes/bit.glb" id="3"]
+[ext_resource type="Texture2D" path="res://models/heroes/bit_color.png" id="4"]
+[ext_resource type="Texture2D" path="res://models/heroes/bit_portrait.png" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = "bit"
+display_name = "Бит"
+title = "Робот"
+role = "Выживание"
+theme_color = Color(0.2, 0.85, 0.8, 1)
+max_hp = 105.0
+move_speed = 5.1
+acceleration = 45.0
+mass_factor = 1.1
+attack_force = 1.0
+passive_text = "оглушение на 20% короче."
+stun_time_factor = 0.8
+lift_time = 0.38
+throw_windup = 0.14
+throw_power = 1.05
+throw_arc = 0.8
+carry_strength = 1.15
+throw_style = "shove"
+ability_script = ExtResource("2")
+ability_name = "Щит"
+ability_text = "2 с поглощает первый удар вместе с отбрасыванием."
+ability_cooldown = 13.0
+model_scene = ExtResource("3")
+color_texture = ExtResource("4")
+portrait = ExtResource("5")
+model_scale = 0.98
+model_offset = 0.959
+rating_speed = 2
+rating_power = 3
+rating_defence = 5
+rating_control = 3

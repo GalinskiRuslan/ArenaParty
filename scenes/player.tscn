@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://d3jsfl47sbbck"]
+
+[ext_resource type="Script" uid="uid://clvyjwo6xrjp0" path="res://scripts/player.gd" id="1_script"]
+
+[sub_resource type="CapsuleShape3D" id="shape_body"]
+radius = 0.4
+height = 2.0
+
+[sub_resource type="TorusMesh" id="mesh_ring"]
+inner_radius = 0.5
+outer_radius = 0.62
+
+[sub_resource type="BoxMesh" id="BoxMesh_smehm"]
+size = Vector3(0.51782227, 0.06335449, 0.2241211)
+
+[node name="Player" type="CharacterBody3D" unique_id=1541541977]
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1315145014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("shape_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.25, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_ring")
+
+[node name="Nose" type="MeshInstance3D" parent="." unique_id=1645328712]
+transform = Transform3D(0.5198892, -0.8392501, -0.159294, 0, 0.18647589, -0.98245955, 0.85423374, 0.5107701, 0.0969468, 0.018939365, 0.83238643, -0.3113661)
+visible = false
+mesh = SubResource("BoxMesh_smehm")

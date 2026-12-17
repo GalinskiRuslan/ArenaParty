@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/volt_dash.gd" id="2"]
+[ext_resource type="PackedScene" path="res://models/heroes/volt.glb" id="3"]
+[ext_resource type="Texture2D" path="res://models/heroes/volt_color.png" id="4"]
+[ext_resource type="Texture2D" path="res://models/heroes/volt_portrait.png" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = "volt"
+display_name = "Вольт"
+title = "Паркурщица"
+role = "Мобильность"
+theme_color = Color(0.85, 0.35, 0.95, 1)
+max_hp = 90.0
+move_speed = 6.2
+acceleration = 51.75
+mass_factor = 0.9
+attack_force = 0.9
+passive_text = "разгоняется на 15% быстрее."
+lift_time = 0.24
+throw_windup = 0.2
+throw_power = 0.92
+throw_arc = 1.6
+carry_strength = 0.85
+throw_style = "spin"
+ability_script = ExtResource("2")
+ability_name = "Рывок"
+ability_text = "3 метра за 0,25 с. Стена и пропасть останавливают."
+ability_cooldown = 9.0
+model_scene = ExtResource("3")
+color_texture = ExtResource("4")
+portrait = ExtResource("5")
+model_scale = 1.05
+model_offset = 1.028
+rating_speed = 5
+rating_power = 2
+rating_defence = 2
+rating_control = 3

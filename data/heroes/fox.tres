@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/fox_pull.gd" id="2"]
+[ext_resource type="PackedScene" path="res://models/heroes/fox.glb" id="3"]
+[ext_resource type="Texture2D" path="res://models/heroes/fox_color.png" id="4"]
+[ext_resource type="Texture2D" path="res://models/heroes/fox_portrait.png" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = "fox"
+display_name = "Фокс"
+title = "Авантюрист"
+role = "Предметы / ловкость"
+theme_color = Color(0.9, 0.5, 0.2, 1)
+max_hp = 95.0
+move_speed = 5.9
+acceleration = 45.0
+mass_factor = 0.95
+attack_force = 1.0
+passive_text = "подбирает предметы на 20% быстрее."
+pickup_time_factor = 0.8
+lift_time = 0.3
+throw_windup = 0.09
+throw_power = 0.95
+throw_arc = 1.5
+carry_strength = 1.0
+throw_style = "toss"
+ability_script = ExtResource("2")
+ability_name = "Притяжение"
+ability_text = "свободный предмет в радиусе 3 м летит к герою, если путь свободен."
+ability_cooldown = 11.0
+model_scene = ExtResource("3")
+color_texture = ExtResource("4")
+portrait = ExtResource("5")
+model_scale = 1.08
+model_offset = 1.057
+rating_speed = 4
+rating_power = 3
+rating_defence = 2
+rating_control = 4

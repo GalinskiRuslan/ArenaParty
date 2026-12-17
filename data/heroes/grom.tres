@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/grom_anchor.gd" id="2"]
+[ext_resource type="PackedScene" path="res://models/heroes/grom.glb" id="3"]
+[ext_resource type="Texture2D" path="res://models/heroes/grom_color.png" id="4"]
+[ext_resource type="Texture2D" path="res://models/heroes/grom_portrait.png" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = "grom"
+display_name = "Гром"
+title = "Голем"
+role = "Масса / физическая сила"
+theme_color = Color(0.95, 0.7, 0.25, 1)
+max_hp = 115.0
+move_speed = 4.7
+acceleration = 45.0
+mass_factor = 1.3
+attack_force = 1.2
+passive_text = "большая масса: отбрасывание делится на 1,3."
+lift_time = 0.6
+throw_windup = 0.34
+throw_power = 1.18
+throw_arc = 1.8
+carry_strength = 1.6
+throw_style = "heave"
+ability_script = ExtResource("2")
+ability_name = "Якорь"
+ability_text = "1,5 с стоит как скала: не отбросить, но можно ранить. Отменяется повторным нажатием."
+ability_cooldown = 14.0
+model_scene = ExtResource("3")
+color_texture = ExtResource("4")
+portrait = ExtResource("5")
+model_scale = 1.2
+model_offset = 1.175
+rating_speed = 1
+rating_power = 5
+rating_defence = 5
+rating_control = 2

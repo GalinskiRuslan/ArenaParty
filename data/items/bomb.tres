@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/bomb.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/items/bomb_icon.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "bomb"
+display_name = "Взрывной"
+description = "После попадания 1,2 с таймер, потом взрыв: радиус 2,5 м, урон 15. Задевает и вас."
+color = Color(1, 0.32, 0.2, 1)
+effect = 1
+hp = 10.0
+throw_damage = 15.0
+force = 1.4
+radius = 2.5
+fuse = 1.2
+texture = ExtResource("2")
+size = Vector3(0.81, 0.81, 0.81)
+icon = ExtResource("3")

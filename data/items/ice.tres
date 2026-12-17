@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://models/items/ice.png" id="2"]
+[ext_resource type="Texture2D" path="res://models/items/ice_icon.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = "ice"
+display_name = "Ледяной"
+description = "Ломается в скользкую область 1,5 м на 3 с. Без урона."
+color = Color(0.4, 0.85, 1, 1)
+effect = 2
+hp = 15.0
+throw_damage = 0.0
+impact_damage = 15.0
+radius = 1.5
+power = 0.45
+duration = 3.0
+texture = ExtResource("2")
+size = Vector3(0.81, 0.81, 0.81)
+icon = ExtResource("3")

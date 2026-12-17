@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fight.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="2_hud"]
+[ext_resource type="Script" path="res://scripts/arena_camera.gd" id="3_camera"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.1, 0.07, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.72, 0.8, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="PlaneMesh" id="mesh_water"]
+size = Vector2(140, 140)
+
+[sub_resource type="StandardMaterial3D" id="mat_water"]
+albedo_color = Color(0.08, 0.1, 0.22, 1)
+roughness = 0.2
+
+[node name="Fight" type="Node3D"]
+script = ExtResource("1_arena")
+half_size = Vector2(9, 9)
+round_time = 75.0
+sudden_time = 30.0
+bot_aggression = 0.6
+bot_attack_chance = 0.07
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.4096, 0.2868, 0, 0.5736, 0.8192, -0.5, -0.7094, 0.4967, 0, 10, 0)
+light_color = Color(1, 0.92, 0.82, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 29.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6247, 0.7809, 0, -0.7809, 0.6247, 0, 24, 20)
+fov = 45.0
+script = ExtResource("3_camera")
+min_distance = 14.0
+max_distance = 29.0
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Hazards" type="Node3D" parent="."]
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
+mesh = SubResource("mesh_water")
+surface_material_override/0 = SubResource("mat_water")
+
+[node name="UI" parent="." instance=ExtResource("2_hud")]
+
