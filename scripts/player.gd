@@ -418,10 +418,14 @@ func _move(delta: float) -> void:
 
 
 func current_speed() -> float:
-	var result := data.move_speed * (1.0 - total_slow()) * (1.0 + buff_power("speed"))
+	var base := data.move_speed
+	# Ресурсы завода несут все с одной скоростью: иначе на Заводе решает скорость героя, а не игра.
+	if held_item and held_item.data.fixed_carry_speed > 0.0:
+		base = held_item.data.fixed_carry_speed
+	var result := base * (1.0 - total_slow()) * (1.0 + buff_power("speed"))
 	if _windup_left >= 0.0:
 		result *= 0.5            # во время замаха бежать труднее
-	if held_item and not buffs.has("porter"):
+	if held_item and not buffs.has("porter") and held_item.data.fixed_carry_speed <= 0.0:
 		result *= carry_factor(held_item)
 	if _lift_item:
 		result = 0.0             # поднимает ящик: стоит на месте, а не едет с поднятыми руками

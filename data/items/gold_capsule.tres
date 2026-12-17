@@ -7,13 +7,14 @@
 script = ExtResource("1")
 id = "gold_capsule"
 display_name = "Золотая капсула"
-description = "Ресурс завода: +3 очка. Фокс её не притянет."
+description = "Ресурс завода: +3 очка. Фокс её не притянет. Все несут её с одной скоростью."
 color = Color(1, 0.75, 0.15, 1)
 hp = 0.0
 throw_damage = 0.0
 force = 0.0
 impact_damage = 0.0
 fixed_lift_time = 0.4
+fixed_carry_speed = 4.2
 points = 3
 pullable = false
 shape = 2

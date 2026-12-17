@@ -7,13 +7,14 @@
 script = ExtResource("1")
 id = "capsule"
 display_name = "Энергокапсула"
-description = "Ресурс завода: донесите до своего контейнера, +1 очко."
+description = "Ресурс завода: донесите до своего контейнера, +1 очко. Все несут капсулу с одной скоростью."
 color = Color(0.2, 0.75, 0.95, 1)
 hp = 0.0
 throw_damage = 0.0
 force = 0.0
 impact_damage = 0.0
 fixed_lift_time = 0.4
+fixed_carry_speed = 4.2
 points = 1
 shape = 2
 size = Vector3(0.5, 1.0, 0.5)

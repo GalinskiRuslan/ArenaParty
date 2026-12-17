@@ -74,7 +74,7 @@ const BOOK := {
 	"factory": {
 		"glitch": {"name": "Реверс", "text": "разворачивает все конвейеры (с сигналом).", "cd": 14.0, "kind": "op", "op": "reverse", "windup": 0.3},
 		"bolt": {"name": "Пневмоудар", "text": "удар вокруг 2,8 м: враги роняют капсулы.", "cd": 11.0, "kind": "blast", "dmg": 5.0, "force": 0.8, "radius": 2.8, "windup": 0.45},
-		"volt": {"name": "Курьер", "text": "3 с капсула не замедляет, скорость +15%.", "cd": 11.0, "kind": "buff", "buff": "porter", "power": 1.0, "time": 3.0, "speed": 0.15},
+		"volt": {"name": "Курьер", "text": "3 с ящики не замедляют, скорость +15%.", "cd": 11.0, "kind": "buff", "buff": "porter", "power": 1.0, "time": 3.0, "speed": 0.15},
 		"flask": {"name": "Смазка", "text": "скользкая лужа 2,2 м на 5 с.", "cd": 10.0, "kind": "zone", "radius": 2.2, "time": 5.0, "grip": 0.45, "distance": 2.6, "windup": 0.3},
 		"bit": {"name": "Дрон-носильщик", "text": "приносит ближайшую обычную капсулу (до 6 м).", "cd": 14.0, "kind": "op", "op": "fetch", "radius": 6.0, "windup": 0.3},
 		"mira": {"name": "Исчезновение", "text": "2,5 с невидима, удар её раскрывает.", "cd": 12.0, "kind": "vanish", "time": 2.5},
