@@ -88,10 +88,6 @@ func skill_op(op: String, player: Player, spec: Dictionary, point: Vector3, _tar
 			for tile in _tiles_near(point, spec.radius):
 				tile.add_wear(spec.amount)
 			Sfx.play("splat", -4.0, 0.1)
-		"stomp":
-			for tile in _tiles_near(player.global_position, spec.radius):
-				if tile != tile_at(player.global_position):
-					tile.add_wear(spec.amount)
 		"bridge":
 			var holes := _holes_ahead(player, spec)
 			for i in mini(spec.count, holes.size()):
@@ -110,6 +106,10 @@ func skill_op(op: String, player: Player, spec: Dictionary, point: Vector3, _tar
 
 func _music() -> String:
 	return "tiles"
+
+
+func _intro_text() -> String:
+	return "ШАТКИЙ ПОЛ\nОстанься последним на плитках"
 
 
 func _go_text() -> String:

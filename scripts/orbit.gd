@@ -31,7 +31,7 @@ func _music() -> String:
 
 
 func _intro_text() -> String:
-	return "ОРБИТА\nВыбей пол из-под соперников!\n%s — поднять и бросить ящик" % Game.key_name(0, "grab")
+	return "ОРБИТА\nВыбей пол из-под соперников!"
 
 
 func _go_text() -> String:

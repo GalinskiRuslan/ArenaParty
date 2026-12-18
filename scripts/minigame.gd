@@ -213,7 +213,7 @@ func _run_countdown() -> void:
 	var my_round := round_id
 
 	if _intro_text() != "":
-		_show_big_message(_intro_text())
+		_show_big_message(_intro_text() + "\n" + Game.grab_hint())
 		await get_tree().create_timer(intro_time).timeout
 		if my_round != round_id:
 			return

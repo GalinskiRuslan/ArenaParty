@@ -158,6 +158,11 @@ func key_name(index: int, action: String) -> String:
 	return OS.get_keycode_string(KEYBOARD_LAYOUTS[index][action])
 
 
+# Строка-подсказка про подъём ящиков: клавиши обоих игроков на клавиатуре и кнопка геймпада.
+func grab_hint() -> String:
+	return "%s / %s / %s — поднять и бросить ящик" % [key_name(0, "grab"), key_name(1, "grab"), key_name(2, "grab")]
+
+
 func _setup_inputs() -> void:
 	for i in 4:
 		var prefix := "p%d_" % (i + 1)

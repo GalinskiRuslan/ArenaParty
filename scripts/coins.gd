@@ -84,6 +84,10 @@ func _music() -> String:
 	return "coins"
 
 
+func _intro_text() -> String:
+	return "МОНЕТЫ\nСобери больше всех"
+
+
 func _go_text() -> String:
 	return "Собирай!"
 

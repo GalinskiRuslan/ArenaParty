@@ -179,7 +179,7 @@ func _blast() -> void:
 		away.y = 0.0
 		if away.length() <= spec.radius and player.can_see(enemy):
 			_apply(enemy, away.normalized() if away.length() > 0.05 else player.facing)
-	if spec.has("op") and spec.op in ["stomp", "crack_around"]:
+	if spec.has("op") and spec.op == "crack_around":
 		player.arena().skill_op(spec.op, player, spec, player.global_position, null)
 
 
