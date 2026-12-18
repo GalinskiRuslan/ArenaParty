@@ -20,6 +20,10 @@ const KICK_SPEED := 9.0          # с какой скоростью ящик о�
 const SLIDE_DAMAGE := 0.7        # урон скользящего ящика: 70% от урона броска
 const SLIDE_STUN := 0.9          # и оглушение на столько секунд
 const MAX_FUSES := 4             # больше зарядов разом не взрывается: остальные ждут
+# Лежащий ящик — твёрдый: в него врезаются, на него можно запрыгнуть. Тело ящика живёт
+# на отдельном слое 2, а лучи (пол, стены, обзор) смотрят только слой 1 — ящик не мешает им.
+const SOLID_LAYER := 2
+const WORLD_MASK := 1
 
 var data: ItemData
 var state := State.WORLD
@@ -32,8 +36,10 @@ var _pickup_progress := 0.0
 var _beep_timer := 0.0
 var _flight_time := 0.0
 var _slide_hits: Array[Player] = []
+var _rolling_bomb := false       # динамит, пинком пущенный по полу: взорвётся, как только остановится
 var _material: ShaderMaterial
 var _timer_label: Label3D = null
+var _body: StaticBody3D = null   # твёрдое тело лежащего ящика (null — предмет проходимый)
 
 @onready var box: MeshInstance3D = $Box
 
@@ -57,6 +63,25 @@ func _ready() -> void:
 	outline.shader = Player.OUTLINE_SHADER
 	_material.next_pass = outline
 	box.material_override = _material
+	if is_solid():
+		_make_body()
+
+
+# Твёрдые только ящики. Капсулы завода, снежки и прочее на полу лежат под ногами.
+func is_solid() -> bool:
+	return data.shape == ItemData.Shape.BOX and data.points == 0
+
+
+func _make_body() -> void:
+	_body = StaticBody3D.new()
+	_body.collision_layer = 0   # включается только пока ящик лежит на полу
+	_body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = data.size
+	shape.shape = box_shape
+	_body.add_child(shape)
+	add_child(_body)
 
 
 func _make_mesh() -> Mesh:
@@ -126,6 +151,9 @@ func drop() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _body:
+		# Твёрдый, пока лежит. В руках, в полёте и сломанный — не мешает никому.
+		_body.collision_layer = SOLID_LAYER if state == State.WORLD else 0
 	match state:
 		State.WORLD, State.RESERVED: _ground_tick(delta)
 		State.HELD: _held_tick()
@@ -166,6 +194,9 @@ func _ground_tick(delta: float) -> void:
 		var slide := Vector3(velocity.x, 0, velocity.z).move_toward(Vector3.ZERO, SLIDE_FRICTION * delta)
 		velocity = slide
 		_slide_tick(slide)
+		if _rolling_bomb and slide.length() < 0.6:
+			_detonate()  # докатился, упёрся в стену или в героя — бах сразу
+			return
 	if state == State.BROKEN:
 		return
 	if data.touch_trigger:
@@ -180,7 +211,7 @@ func _touch_tick() -> void:
 		return
 	for player: Player in get_tree().get_nodes_in_group("players"):
 		var offset := player.global_position - global_position
-		if player.alive and Vector2(offset.x, offset.z).length() < 0.75 and absf(offset.y + 0.4) < 1.2:
+		if player.alive and Vector2(offset.x, offset.z).length() < 0.95 and absf(offset.y + 0.4) < 1.2:
 			trigger(null)
 			return
 
@@ -195,10 +226,17 @@ func trigger(by: Player) -> void:
 	arm(data.fuse)
 
 
+# Скользящий ящик упирается в стены и в другие твёрдые ящики (но не в самого себя).
 func _wall_ahead(slide_step: Vector3) -> bool:
 	var direction := slide_step.normalized()
-	return not cast_ray(self, global_position,
-		global_position + direction * (slide_step.length() + data.size.x * 0.5)).is_empty()
+	var query := PhysicsRayQueryParameters3D.create(global_position,
+		global_position + direction * (slide_step.length() + data.size.x * 0.5))
+	query.collision_mask = WORLD_MASK | SOLID_LAYER
+	for p in get_tree().get_nodes_in_group("players"):
+		query.exclude += [p.get_rid()]
+	if _body:
+		query.exclude += [_body.get_rid()]
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 # Тяжёлый ящик, запущенный по полу, сбивает врагов.
@@ -429,8 +467,15 @@ func take_hit(player: Player, direction: Vector3, damage := CombatRules.HIT_DAMA
 		trigger(player)
 		return
 	if is_area():
+		if data.impact_explode:
+			# Динамит никогда не горит по таймеру: пущенный пинком, он катится по полу
+			# и взрывается там, где во что-то врежется или остановится.
+			velocity = direction * KICK_SPEED / sqrt(data.mass)
+			Fx.dust(global_position - Vector3(0, data.size.y * 0.5, 0), 6)
+			_rolling_bomb = true
+			return
 		if data.kick_fuse > 0.0:
-			# Динамит от удара скользит по полу, а фитиль горит kick_fuse секунд.
+			# Скользит по полу, а фитиль горит kick_fuse секунд.
 			velocity = direction * KICK_SPEED / sqrt(data.mass)
 			Fx.dust(global_position - Vector3(0, data.size.y * 0.5, 0), 6)
 			arm(data.kick_fuse)
@@ -615,6 +660,7 @@ func _detonate(radius := -1.0, spare: Player = null) -> void:
 # Луч по стенам и полу: игроков не замечает.
 static func cast_ray(node: Node3D, from: Vector3, to: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collision_mask = WORLD_MASK  # твёрдые ящики (слой 2) лучом не видны
 	for p in node.get_tree().get_nodes_in_group("players"):
 		query.exclude += [p.get_rid()]
 	return node.get_world_3d().direct_space_state.intersect_ray(query)

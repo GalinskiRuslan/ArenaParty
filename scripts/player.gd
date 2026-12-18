@@ -178,6 +178,7 @@ func _ready() -> void:
 	# Не считать других игроков "движущейся платформой": иначе того, кто стоит у кого-то
 	# на голове, подбрасывает в небо, когда нижний резко переставлен.
 	platform_floor_layers = 0
+	collision_mask = Item.WORLD_MASK | Item.SOLID_LAYER  # пол, стены и твёрдые ящики
 	platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
 	add_to_group("players")  # группы — удобный способ найти все похожие узлы
 
@@ -415,6 +416,34 @@ func _move(delta: float) -> void:
 		knockback = Vector3.ZERO
 	lunge = lunge.move_toward(Vector3.ZERO, 30.0 * delta)
 	move_and_slide()
+	_hop_onto_crate(delta)
+
+
+# Герой бежит прямо в ящик: врезается в него, а если ящик не выше метра — подпрыгивает
+# и встаёт сверху. Кнопки прыжка в игре нет, запрыгивание срабатывает само.
+const HOP_MAX_HEIGHT := 1.05     # выше этого ящик — стена
+const HOP_COOLDOWN := 0.35
+var _hop_cooldown := 0.0
+
+
+func _hop_onto_crate(delta: float) -> void:
+	_hop_cooldown -= delta
+	if _hop_cooldown > 0.0 or not is_on_floor() or move_dir.length() < 0.3 or frozen or stun_left > 0.0:
+		return
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var body := hit.get_collider() as StaticBody3D
+		var crate := body.get_parent() as Item if body else null
+		if crate == null or absf(hit.get_normal().y) > 0.4:
+			continue
+		if hit.get_normal().dot(-move_dir.normalized()) < 0.5:
+			continue  # ящик сбоку, а бежим мы не в него
+		var rise := crate.global_position.y + crate.data.size.y * 0.5 - global_position.y
+		if rise < 0.05 or rise > HOP_MAX_HEIGHT:
+			continue
+		velocity.y = sqrt(2.0 * CombatRules.GRAVITY * (rise + 0.12))
+		_hop_cooldown = HOP_COOLDOWN
+		return
 
 
 func current_speed() -> float:
@@ -1327,6 +1356,7 @@ func respawn(pos: Vector3, protection := 0.0) -> void:
 # Есть ли пол под этой точкой? Пускаем луч вниз.
 func has_floor_at(point: Vector3) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(point + Vector3(0, 0.8, 0), point + Vector3(0, -0.8, 0))
+	query.collision_mask = Item.WORLD_MASK  # ящик — не пол арены
 	for p in get_tree().get_nodes_in_group("players"):
 		query.exclude += [p.get_rid()]  # игроки — не пол
 	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()

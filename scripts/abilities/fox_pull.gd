@@ -52,6 +52,7 @@ func _path_is_clear(node: Node3D) -> bool:
 	var to := node.global_position
 	to.y = maxf(to.y, 0.7)
 	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collision_mask = Item.WORLD_MASK  # ящики не заслоняют обзор
 	for p in get_tree().get_nodes_in_group("players"):
 		query.exclude += [p.get_rid()]
 	return player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
