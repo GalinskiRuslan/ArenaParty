@@ -84,6 +84,17 @@ func _make_body() -> void:
 	add_child(_body)
 
 
+# Стоит ли кто-то там, где окажется твёрдое тело: оно бы рывком вытолкнуло героя.
+func _player_inside() -> bool:
+	var top := global_position.y + data.size.y * 0.5
+	for player: Player in get_tree().get_nodes_in_group("players"):
+		var offset := player.global_position - global_position
+		if player.alive and absf(offset.x) < data.size.x * 0.5 + 0.35 and absf(offset.z) < data.size.z * 0.5 + 0.35 \
+				and player.global_position.y < top - 0.05:   # и тот, над чьей головой ящик ещё падает
+			return true
+	return false
+
+
 func _make_mesh() -> Mesh:
 	match data.shape:
 		ItemData.Shape.SPHERE:
@@ -153,7 +164,9 @@ func drop() -> void:
 func _physics_process(delta: float) -> void:
 	if _body:
 		# Твёрдый, пока лежит. В руках, в полёте и сломанный — не мешает никому.
-		_body.collision_layer = SOLID_LAYER if state == State.WORLD else 0
+		# Если ящик упал прямо на героя (выронили, прилетел), твердеет, только когда тот отойдёт.
+		var solid := state == State.WORLD and (_body.collision_layer != 0 or not _player_inside())
+		_body.collision_layer = SOLID_LAYER if solid else 0
 	match state:
 		State.WORLD, State.RESERVED: _ground_tick(delta)
 		State.HELD: _held_tick()
@@ -249,6 +262,7 @@ func _slide_tick(slide: Vector3) -> void:
 		for player: Player in get_tree().get_nodes_in_group("players"):
 			var near := player.global_position - global_position
 			if player.alive and player != holder and Vector2(near.x, near.z).length() < 0.8 and absf(near.y) < 1.2:
+				player.knock_item(holder)
 				velocity = Vector3.ZERO
 				return
 		return
@@ -436,6 +450,9 @@ func _impact(target: Player) -> void:
 				global_position = target.global_position + Vector3(0, 0.6, 0)
 			_detonate()
 		else:
+			if target:  # ящик попал в героя — тот роняет то, что держал
+				target.knock_item(holder if is_instance_valid(holder) else null)
+				Sfx.play("hit", -5.0, 0.12)
 			arm(data.fuse)
 	else:
 		_lose_hp(data.impact_damage, holder if is_instance_valid(holder) else null)

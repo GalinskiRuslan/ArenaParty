@@ -443,7 +443,43 @@ func _hop_onto_crate(delta: float) -> void:
 			continue
 		velocity.y = sqrt(2.0 * CombatRules.GRAVITY * (rise + 0.12))
 		_hop_cooldown = HOP_COOLDOWN
+		_play_jump()
 		return
+
+
+# Прыжок на ящик: присед, толчок, поджатые ноги. Клип растягивается под время в воздухе
+# (взлёт до верхней точки плюс небольшое падение на крышку ящика).
+func _play_jump() -> void:
+	_squash(Vector3(0.9, 1.15, 0.9))
+	Fx.dust(global_position, 5)
+	Sfx.play("dash", -16.0, 0.2)
+	if _windup_left >= 0.0:
+		return  # идёт замах удара или броска — его анимацию не перебиваем
+	var air := velocity.y / CombatRules.GRAVITY + sqrt(2.0 * 0.12 / CombatRules.GRAVITY)
+	var anim := "jump_carry" if held_item else "leap"
+	play_action(anim, animator.get_animation(anim).length / air)
+
+
+# Прыжок с ношей: ноги как в обычном прыжке, а руки и корпус держат ящик над головой.
+# Такого клипа в модели нет, поэтому собираем его из двух готовых.
+func _make_carry_jump() -> void:
+	var library := animator.get_animation_library("")
+	if library.has_animation("jump_carry"):
+		return  # библиотека общая у всех копий одного героя
+	var clip := animator.get_animation("leap").duplicate(true) as Animation
+	var carry := animator.get_animation("carry_idle")
+	for i in clip.get_track_count():
+		var path := clip.track_get_path(i)
+		if not path.get_concatenated_subnames() in UPPER_BONES:
+			continue
+		var from := carry.find_track(path, clip.track_get_type(i))
+		if from < 0:
+			continue
+		var pose = carry.track_get_key_value(from, 0)
+		while clip.track_get_key_count(i) > 0:
+			clip.track_remove_key(i, 0)
+		clip.track_insert_key(i, 0.0, pose)
+	library.add_animation("jump_carry", clip)
 
 
 func current_speed() -> float:
@@ -1048,6 +1084,18 @@ func _throw_item() -> void:
 	item.throw(self, facing)
 
 
+# Летящий взрывной ящик сам не ранит (урон будет от взрыва), но предмет из рук выбивает.
+# От этого спасают те же вещи, что и от удара: защита, перекат, Якорь и щит.
+func knock_item(attacker: Player) -> void:
+	if not alive or frozen or protection_left > 0.0 or dodge_left > 0.08:
+		return
+	if holds_ground() or buffs.has("shield") or powers.any(func(p: Ability) -> bool: return p.is_shielding()):
+		return
+	block_pickup(0.3)  # и подъём, если как раз нагибались за ящиком
+	_squash(Vector3(1.15, 0.85, 1.15))
+	lose_item(attacker)
+
+
 # Выронить ящик от удара. Динамит при этом не падает тихо, а взрывается на нас.
 func lose_item(attacker: Player) -> void:
 	if is_instance_valid(held_item) and held_item.data.impact_explode:
@@ -1177,13 +1225,14 @@ func _choose_animation() -> void:
 # ---------------------------------------------------------------------------
 const BASE_ANIMS: Array[String] = ["idle", "stance", "run", "carry_idle", "carry_run", "fly", "hurt",
 	"guard", "anchor", "dash", "win", "lose", "knockdown", "getup"]
-const FULL_BODY: Array[String] = ["dodge", "knockdown", "getup", "land", "leap", "lift"]
+const FULL_BODY: Array[String] = ["dodge", "knockdown", "getup", "land", "leap", "lift", "jump_carry"]
 const UPPER_BONES: Array[String] = ["Spine", "Chest", "Head", "UpperArmL", "ForeArmL", "UpperArmR", "ForeArmR"]
 const KICKERS: Array[String] = ["volt", "mira"]     # бьют ногами: их удары — всем телом
 const KICKS: Array[String] = ["push", "push_b", "combo1", "combo3"]
 
 
 func _build_animation_tree() -> void:
+	_make_carry_jump()
 	var blend := AnimationNodeBlendTree.new()
 	# Ноги: переключатель между зацикленными анимациями с плавным переходом.
 	var base := AnimationNodeTransition.new()
