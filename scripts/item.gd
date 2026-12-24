@@ -24,6 +24,10 @@ const MAX_FUSES := 4             # больше зарядов разом не �
 # на отдельном слое 2, а лучи (пол, стены, обзор) смотрят только слой 1 — ящик не мешает им.
 const SOLID_LAYER := 2
 const WORLD_MASK := 1
+const PICK_REACH := 1.5          # насколько выше или ниже своих ног герой дотянется до предмета
+const STACK_GAP := 0.25          # ящик считается «под нами», если его крышка не выше нашего дна на столько
+const SEPARATE_SPEED := 3.0      # как быстро расходятся ящики, оказавшиеся друг в друге
+const BOUNCE := 0.7              # какую долю скорости получает ящик, в который врезались
 
 var data: ItemData
 var state := State.WORLD
@@ -188,13 +192,17 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------------------
 func _ground_tick(delta: float) -> void:
 	velocity.y -= CombatRules.GRAVITY * delta
-	var rest_y := floor_height(self, global_position) + data.size.y * 0.5
+	var rest_y := _support_height() + data.size.y * 0.5
 	var step := velocity * delta
 	# По горизонтали не проходим сквозь стены, а конвейер везёт ещё и сам.
 	var slide_step := Vector3(step.x, 0, step.z)
 	if global_position.y <= rest_y + 0.05:
 		slide_step += Conveyor.velocity_at(get_tree(), global_position) * delta
-	if slide_step.length() > 0.001 and _wall_ahead(slide_step):
+	var struck := _crate_at(global_position + slide_step, slide_step) if slide_step.length() > 0.001 else null
+	if struck:
+		_bump(struck)
+		slide_step = Vector3.ZERO
+	elif slide_step.length() > 0.001 and _wall_ahead(slide_step):
 		slide_step = Vector3.ZERO
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -204,6 +212,8 @@ func _ground_tick(delta: float) -> void:
 		global_position.y = rest_y
 		rotation.x = 0.0
 		rotation.z = 0.0
+		if is_solid():
+			rotation.y = snappedf(rotation.y, PI * 0.5)  # ровно по осям: так ящики стоят вплотную
 		var slide := Vector3(velocity.x, 0, velocity.z).move_toward(Vector3.ZERO, SLIDE_FRICTION * delta)
 		velocity = slide
 		_slide_tick(slide)
@@ -212,10 +222,107 @@ func _ground_tick(delta: float) -> void:
 			return
 	if state == State.BROKEN:
 		return
+	_separate(delta)
 	if data.touch_trigger:
 		_touch_tick()
 		return
 	_pickup_tick(delta)
+
+
+# ---------------------------------------------------------------------------
+#  Ящики друг с другом. Это не движок физики: каждый ящик — ровная коробка,
+#  и мы сами проверяем, пересекаются ли коробки.
+# ---------------------------------------------------------------------------
+# Лежащие (и падающие) твёрдые ящики, кроме этого.
+func _crates() -> Array[Item]:
+	var result: Array[Item] = []
+	if not is_solid():
+		return result  # капсулы и снежки ни с кем не сталкиваются
+	for node in get_tree().get_nodes_in_group("items"):
+		var other := node as Item
+		if other != self and other.is_solid() and other.is_on_ground():
+			result.append(other)
+	return result
+
+
+# Пересечёмся ли с ящиком other, если окажемся в точке pos.
+func _touching(other: Item, pos: Vector3) -> bool:
+	var gap := (other.global_position - pos).abs()
+	var reach := (data.size + other.data.size) * 0.5 - Vector3.ONE * 0.02  # касание — ещё не пересечение
+	return gap.x < reach.x and gap.y < reach.y and gap.z < reach.z
+
+
+# Ящик, в который упрёмся, двигаясь в точку pos в сторону motion.
+func _crate_at(pos: Vector3, motion: Vector3) -> Item:
+	for other in _crates():
+		if _touching(other, pos) and motion.dot(other.global_position - global_position) > 0.0:
+			return other
+	return null
+
+
+# Высота опоры под ящиком: пол или крышка ящика, над которым оказался наш центр.
+func _support_height() -> float:
+	var height := floor_height(self, global_position)
+	var bottom := global_position.y - data.size.y * 0.5
+	for other in _crates():
+		var offset := (global_position - other.global_position).abs()
+		var top := other.global_position.y + other.data.size.y * 0.5
+		if top <= bottom + STACK_GAP and offset.x < other.data.size.x * 0.5 and offset.z < other.data.size.z * 0.5:
+			height = maxf(height, top)
+	return height
+
+
+# Ящики оказались друг в друге (например, один съехал с края) — расталкиваемся вбок.
+func _separate(delta: float) -> void:
+	for other in _crates():
+		if not _touching(other, global_position):
+			continue
+		var offset := global_position - other.global_position
+		var depth_x := (data.size.x + other.data.size.x) * 0.5 - absf(offset.x)
+		var depth_z := (data.size.z + other.data.size.z) * 0.5 - absf(offset.z)
+		var away := Vector3(1.0 if offset.x >= 0.0 else -1.0, 0, 0)
+		if depth_z < depth_x:
+			away = Vector3(0, 0, 1.0 if offset.z >= 0.0 else -1.0)
+		var step := away * minf(minf(depth_x, depth_z), SEPARATE_SPEED * delta)
+		if not _wall_ahead(step):
+			global_position += step
+
+
+# Въехали в другой ящик: отдаём ему часть скорости (тяжёлый сдвигается слабее).
+func _bump(other: Item) -> void:
+	var motion := Vector3(velocity.x, 0, velocity.z)
+	var by: Player = holder if is_instance_valid(holder) else null
+	if motion.length() > 1.0:
+		other.shove(motion * BOUNCE * 2.0 * data.mass / (data.mass + other.data.mass), by)
+		Sfx.play("metal" if data.mass > 1.3 else "hit", -10.0, 0.1)
+		if other.data.touch_trigger:
+			other.trigger(by)
+	velocity.x = 0.0 if _rolling_bomb else velocity.x * 0.2
+	velocity.z = 0.0 if _rolling_bomb else velocity.z * 0.2
+
+
+# Нас толкнул другой ящик.
+func shove(push: Vector3, by: Player) -> void:
+	velocity.x = push.x
+	velocity.z = push.z
+	holder = by
+	_slide_hits.clear()
+
+
+# Брошенный ящик налетел на лежащий: сверху — ложится на него, сбоку — толкает и отскакивает.
+func _hit_crate(other: Item, delta: float) -> void:
+	var flight := Vector3(velocity.x, 0, velocity.z)
+	var on_top := global_position.y - other.global_position.y > (data.size.y + other.data.size.y) * 0.25
+	if on_top:
+		global_position.y = other.global_position.y + (other.data.size.y + data.size.y) * 0.5
+	else:
+		global_position -= velocity * delta  # назад, туда, где ещё не пересекались
+		other.shove(flight * BOUNCE * data.mass / (data.mass + other.data.mass),
+			holder if is_instance_valid(holder) else null)
+	Sfx.play("hit", -8.0, 0.1)
+	_impact(null)
+	if not on_top and state == State.WORLD:
+		velocity = -flight * 0.1
 
 
 # Гремучий ящик: стоит кому-то наступить рядом — взрыв.
@@ -239,16 +346,14 @@ func trigger(by: Player) -> void:
 	arm(data.fuse)
 
 
-# Скользящий ящик упирается в стены и в другие твёрдые ящики (но не в самого себя).
+# Скользящий ящик упирается в стены. Другие ящики считаются отдельно, выше.
 func _wall_ahead(slide_step: Vector3) -> bool:
 	var direction := slide_step.normalized()
 	var query := PhysicsRayQueryParameters3D.create(global_position,
 		global_position + direction * (slide_step.length() + data.size.x * 0.5))
-	query.collision_mask = WORLD_MASK | SOLID_LAYER
+	query.collision_mask = WORLD_MASK
 	for p in get_tree().get_nodes_in_group("players"):
 		query.exclude += [p.get_rid()]
-	if _body:
-		query.exclude += [_body.get_rid()]
 	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
@@ -344,7 +449,7 @@ func flat_distance(point: Vector3) -> float:
 func _can_pick(player: Player) -> bool:
 	return is_instance_valid(player) and player.can_pick_up() \
 		and flat_distance(player.global_position) <= PICKUP_RADIUS \
-		and absf(player.global_position.y - global_position.y) < 1.2 \
+		and absf(player.global_position.y - global_position.y) < PICK_REACH \
 		and Vector2(velocity.x, velocity.z).length() < DANGEROUS_SLIDE
 
 
@@ -402,6 +507,19 @@ func _thrown_tick(delta: float) -> void:
 		if player.alive and _touches(player.global_position):
 			_impact(player)
 			return
+	if is_solid():
+		# Два ящика столкнулись в воздухе — оба падают.
+		for node in get_tree().get_nodes_in_group("items"):
+			var flying := node as Item
+			if flying != self and flying.state == State.THROWN and flying.is_solid() and _touching(flying, global_position):
+				Sfx.play("hit", -8.0, 0.1)
+				flying._impact(null)
+				_impact(null)
+				return
+		for other in _crates():
+			if _touching(other, global_position):
+				_hit_crate(other, delta)
+				return
 	if velocity.y < 0.0 and global_position.y < floor_height(self, global_position) + data.size.y * 0.6:
 		_impact(null)
 

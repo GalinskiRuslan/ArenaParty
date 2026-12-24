@@ -142,31 +142,35 @@ func player_name(index: int) -> String:
 #  Перенесено сюда из main.gd: настроить ввод нужно один раз на всю игру.
 # ---------------------------------------------------------------------------
 const KEYBOARD_LAYOUTS := [
-	{"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S, "push": KEY_SPACE, "ability": KEY_E, "special": KEY_Q, "guard": KEY_F, "grab": KEY_SHIFT},
-	{"left": KEY_LEFT, "right": KEY_RIGHT, "up": KEY_UP, "down": KEY_DOWN, "push": KEY_ENTER, "ability": KEY_BACKSPACE, "special": KEY_BACKSLASH, "guard": KEY_SLASH, "grab": KEY_SHIFT},
+	{"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S, "push": KEY_SPACE, "ability": KEY_E, "special": KEY_Q, "guard": KEY_F, "grab": KEY_SHIFT, "jump": KEY_C},
+	{"left": KEY_LEFT, "right": KEY_RIGHT, "up": KEY_UP, "down": KEY_DOWN, "push": KEY_ENTER, "ability": KEY_BACKSPACE, "special": KEY_BACKSLASH, "guard": KEY_SLASH, "grab": KEY_SHIFT, "jump": KEY_CTRL},
 ]
-# Shift есть слева и справа. Первому игроку — левый, второму — правый.
-const GRAB_SIDES := [KEY_LOCATION_LEFT, KEY_LOCATION_RIGHT]
+# Shift и Ctrl есть слева и справа. Первому игроку — левый, второму — правый.
+const KEY_SIDES := [KEY_LOCATION_LEFT, KEY_LOCATION_RIGHT]
 
 
 # Как называется кнопка игрока — для подсказок на экране.
 func key_name(index: int, action: String) -> String:
 	if index >= KEYBOARD_LAYOUTS.size():
-		return {"push": "A", "ability": "X", "special": "Y", "guard": "B", "grab": "RB"}.get(action, "?")
+		return {"push": "A", "ability": "X", "special": "Y", "guard": "B", "grab": "RB", "jump": "LB"}.get(action, "?")
 	if action == "grab":
 		return "Shift" if index == 0 else "Правый Shift"
+	if action == "jump" and index == 1:
+		return "Правый Ctrl"
 	return OS.get_keycode_string(KEYBOARD_LAYOUTS[index][action])
 
 
-# Строка-подсказка про подъём ящиков: клавиши обоих игроков на клавиатуре и кнопка геймпада.
-func grab_hint() -> String:
-	return "%s / %s / %s — поднять и бросить ящик" % [key_name(0, "grab"), key_name(1, "grab"), key_name(2, "grab")]
+# Подсказка перед раундом про прыжок и ящики: клавиши обоих игроков и кнопка геймпада.
+func controls_hint() -> String:
+	return "%s / %s / %s — поднять и бросить ящик\n%s / %s / %s — прыжок" % [
+		key_name(0, "grab"), key_name(1, "grab"), key_name(2, "grab"),
+		key_name(0, "jump"), key_name(1, "jump"), key_name(2, "jump")]
 
 
 func _setup_inputs() -> void:
 	for i in 4:
 		var prefix := "p%d_" % (i + 1)
-		for action in ["left", "right", "up", "down", "push", "ability", "special", "guard", "grab"]:
+		for action in ["left", "right", "up", "down", "push", "ability", "special", "guard", "grab", "jump"]:
 			if not InputMap.has_action(prefix + action):
 				InputMap.add_action(prefix + action, 0.25)
 
@@ -176,8 +180,8 @@ func _setup_inputs() -> void:
 			for action in layout:
 				var key_event := InputEventKey.new()
 				key_event.physical_keycode = layout[action]
-				if action == "grab":
-					key_event.location = GRAB_SIDES[i]
+				if layout[action] == KEY_SHIFT or layout[action] == KEY_CTRL:
+					key_event.location = KEY_SIDES[i]
 				InputMap.action_add_event(prefix + action, key_event)
 
 		# Геймпад номер i -> игрок i+1. Левый стик, крестовина и кнопка A.
@@ -194,6 +198,7 @@ func _setup_inputs() -> void:
 		_add_button(prefix + "special", i, JOY_BUTTON_Y)
 		_add_button(prefix + "guard", i, JOY_BUTTON_B)
 		_add_button(prefix + "grab", i, JOY_BUTTON_RIGHT_SHOULDER)
+		_add_button(prefix + "jump", i, JOY_BUTTON_LEFT_SHOULDER)
 
 
 func _add_axis(action: String, device: int, axis: JoyAxis, direction: float) -> void:

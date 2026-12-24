@@ -49,6 +49,7 @@ var wants_skill := false
 var wants_guard := false       # держит блок (только в боях)
 var wants_dodge := false
 var wants_grab := false        # кнопка подъёма: поднять предмет или бросить его
+var wants_jump := false        # кнопка прыжка
 var _grab_buffer := 0.0        # нажал чуть раньше, чем подошёл, — нажатие не пропадает
 
 # --- Бой: серия ударов, блок, перекат ---
@@ -328,6 +329,7 @@ func _physics_process(delta: float) -> void:
 	wants_guard = false
 	wants_dodge = false
 	wants_grab = false
+	wants_jump = false
 	if not frozen and stun_left <= 0.0:
 		if is_bot:
 			_bot_think(delta)
@@ -415,21 +417,37 @@ func _move(delta: float) -> void:
 	if knockback.length() < 0.25:
 		knockback = Vector3.ZERO
 	lunge = lunge.move_toward(Vector3.ZERO, 30.0 * delta)
+	_update_jump(delta)
 	move_and_slide()
-	_hop_onto_crate(delta)
 
 
-# Герой бежит прямо в ящик: врезается в него, а если ящик не выше метра — подпрыгивает
-# и встаёт сверху. Кнопки прыжка в игре нет, запрыгивание срабатывает само.
-const HOP_MAX_HEIGHT := 1.05     # выше этого ящик — стена
-const HOP_COOLDOWN := 0.35
-var _hop_cooldown := 0.0
+# Прыжок по кнопке. Нажатие чуть раньше приземления тоже засчитывается.
+const JUMP_HEIGHT := 1.2      # метров: хватает на один ящик, на два друг на друге — нет
+const JUMP_BUFFER := 0.15
+var _jump_buffer := 0.0
 
 
-func _hop_onto_crate(delta: float) -> void:
-	_hop_cooldown -= delta
-	if _hop_cooldown > 0.0 or not is_on_floor() or move_dir.length() < 0.3 or frozen or stun_left > 0.0:
+func _update_jump(delta: float) -> void:
+	_jump_buffer -= delta
+	if wants_jump or is_bot and _bot_wants_jump():
+		_jump_buffer = JUMP_BUFFER
+	if _jump_buffer <= 0.0 or not is_on_floor() or not _can_jump():
 		return
+	_jump_buffer = 0.0
+	velocity.y = sqrt(2.0 * CombatRules.GRAVITY * JUMP_HEIGHT)
+	_play_jump()
+
+
+func _can_jump() -> bool:
+	if frozen or stun_left > 0.0 or down_left > 0.0 or dodge_left > 0.0 or guarding:
+		return false
+	return not lifting() and not holds_ground() and not _blocks_movement()
+
+
+# Боты прыгают, когда упираются на бегу в ящик, на который можно запрыгнуть.
+func _bot_wants_jump() -> bool:
+	if move_dir.length() < 0.3:
+		return false
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)
 		var body := hit.get_collider() as StaticBody3D
@@ -439,23 +457,20 @@ func _hop_onto_crate(delta: float) -> void:
 		if hit.get_normal().dot(-move_dir.normalized()) < 0.5:
 			continue  # ящик сбоку, а бежим мы не в него
 		var rise := crate.global_position.y + crate.data.size.y * 0.5 - global_position.y
-		if rise < 0.05 or rise > HOP_MAX_HEIGHT:
-			continue
-		velocity.y = sqrt(2.0 * CombatRules.GRAVITY * (rise + 0.12))
-		_hop_cooldown = HOP_COOLDOWN
-		_play_jump()
-		return
+		if rise > 0.05 and rise < JUMP_HEIGHT - 0.1:
+			return true
+	return false
 
 
-# Прыжок на ящик: присед, толчок, поджатые ноги. Клип растягивается под время в воздухе
-# (взлёт до верхней точки плюс небольшое падение на крышку ящика).
+# Анимация прыжка: присед, толчок, поджатые ноги. Клип растягивается под время в воздухе
+# (взлёт до верхней точки и падение обратно).
 func _play_jump() -> void:
 	_squash(Vector3(0.9, 1.15, 0.9))
 	Fx.dust(global_position, 5)
 	Sfx.play("dash", -16.0, 0.2)
 	if _windup_left >= 0.0:
 		return  # идёт замах удара или броска — его анимацию не перебиваем
-	var air := velocity.y / CombatRules.GRAVITY + sqrt(2.0 * 0.12 / CombatRules.GRAVITY)
+	var air := 2.0 * velocity.y / CombatRules.GRAVITY
 	var anim := "jump_carry" if held_item else "leap"
 	play_action(anim, animator.get_animation(anim).length / air)
 
@@ -515,6 +530,7 @@ func _read_player_input() -> void:
 	# Нажали блок на бегу — это перекат.
 	wants_dodge = Input.is_action_just_pressed(_action_prefix + "guard") and move_dir.length() > 0.3
 	wants_grab = Input.is_action_just_pressed(_action_prefix + "grab")
+	wants_jump = Input.is_action_just_pressed(_action_prefix + "jump")
 
 
 # ---------------------------------------------------------------------------
@@ -1065,15 +1081,19 @@ func block_pickup(time: float) -> void:
 # Ближайший предмет, который этот игрок может взять. Подбирают именно его.
 func nearest_pickup() -> Item:
 	var best: Item = null
-	var best_distance := Item.PICKUP_RADIUS
+	var best_score := INF
 	for item: Item in get_tree().get_nodes_in_group("items"):
 		if not item.is_on_ground() or item.is_armed() or not item.data.carryable:
 			continue
 		if item.reserved_by != null and item.reserved_by != self:
 			continue
+		var height := item.global_position.y - global_position.y
 		var distance := item.flat_distance(global_position)
-		if distance <= best_distance:
-			best_distance = distance
+		if distance > Item.PICKUP_RADIUS or absf(height) >= Item.PICK_REACH:
+			continue  # далеко или слишком высоко в стопке
+		var score := distance - height * 0.3  # из стопки берём верхний ящик
+		if score < best_score:
+			best_score = score
 			best = item
 	return best
 
@@ -1145,7 +1165,7 @@ func _animate(delta: float) -> void:
 	# Только что приземлились — сплющиваемся.
 	if is_on_floor() and not _was_on_floor:
 		_squash(Vector3(1.15, 0.8, 1.15))
-		if _fall_speed > 6.0 and _action_anim_left <= 0.0:
+		if _fall_speed > 6.0 and _action_anim_left <= 0.0 and not held_item:  # с ношей руки не опускаем
 			play_action("land")
 		if not frozen:  # в начале раунда все чуть-чуть падают на арену — там без звука
 			Sfx.play("land", -12.0, 0.15)
