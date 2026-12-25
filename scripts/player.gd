@@ -395,6 +395,10 @@ func _move(delta: float) -> void:
 		# Лужа скользит сильнее, чем ровный лёд арены.
 		accel *= 0.2 if grip_loss > rules.base_grip_loss else 0.3
 	walk_velocity = walk_velocity.move_toward(move_dir * current_speed(), accel * delta)
+	if _jump_left >= 0.0:  # в прыжке на арене, где его длина ограничена
+		var fastest := rules.jump_length / (2.0 * sqrt(2.0 * JUMP_HEIGHT / CombatRules.GRAVITY))
+		walk_velocity = walk_velocity.limit_length(minf(fastest, _jump_left / delta))
+		_jump_left -= walk_velocity.length() * delta
 
 	for power in powers:  # рывок задаёт скорость сам
 		var forced := power.forced_velocity()
@@ -419,12 +423,15 @@ func _move(delta: float) -> void:
 	lunge = lunge.move_toward(Vector3.ZERO, 30.0 * delta)
 	_update_jump(delta)
 	move_and_slide()
+	if is_on_floor():
+		_jump_left = -1.0  # приземлились — ограничение прыжка снято
 
 
 # Прыжок по кнопке. Нажатие чуть раньше приземления тоже засчитывается.
 const JUMP_HEIGHT := 1.2      # метров: хватает на один ящик, на два друг на друге — нет
 const JUMP_BUFFER := 0.15
 var _jump_buffer := 0.0
+var _jump_left := -1.0        # сколько метров ещё можно пролететь; меньше нуля — не ограничено
 
 
 func _update_jump(delta: float) -> void:
@@ -435,6 +442,8 @@ func _update_jump(delta: float) -> void:
 		return
 	_jump_buffer = 0.0
 	velocity.y = sqrt(2.0 * CombatRules.GRAVITY * JUMP_HEIGHT)
+	if rules.jump_length > 0.0:
+		_jump_left = rules.jump_length
 	_play_jump()
 
 

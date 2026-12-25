@@ -123,6 +123,7 @@ func _arena_radius() -> float:
 func _rules() -> ArenaRules:
 	var result := ArenaRules.new()
 	result.item_weights = {"wood": 2.0, "heavy": 1.0, "bomb": 1.0, "ice": 2.0}
+	result.jump_length = spacing  # прыжок — не дальше одной клетки: две дыры подряд не перелететь
 	return result
 
 
